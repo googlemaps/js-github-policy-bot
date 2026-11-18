@@ -1,4 +1,4 @@
-# Copyright 2022 Google LLC
+# Copyright 2021 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -11,16 +11,21 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+
 name: Test
-on: [push, pull_request]
+on: [push, pull_request, workflow_call]
 jobs:
   test:
     runs-on: ubuntu-latest
-    steps:
+    steps:      
       - uses: actions/checkout@v2
-      - name: Test
-        run: |
-          npm ci
-          npm run lint
-          npm test
+      - uses: actions/cache@v2
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
+      - run: npm i
+      - run: npm run lint
+      - run: npm test
       - uses: codecov/codecov-action@v1
